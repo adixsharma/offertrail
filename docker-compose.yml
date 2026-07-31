@@ -1,0 +1,18 @@
+services:
+  offertrail:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - offertrail-data:/data
+      # Your profile, read-only. Without this you get the example persona.
+      - ./profile.toml:/app/profile.toml:ro
+    environment:
+      OFFERTRAIL_DATABASE_URL: sqlite:////data/offertrail.db
+      # Reach the host's Ollama from inside the container.
+      OFFERTRAIL_OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  offertrail-data:

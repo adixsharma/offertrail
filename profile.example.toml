@@ -1,0 +1,117 @@
+# ============================================================================
+#  THIS IS THE ONLY FILE YOU HAVE TO EDIT.
+#
+#  1. cp profile.example.toml profile.toml
+#  2. Fill in the sections below with your own background.
+#  3. Start the app:  python offertrail.py start
+#
+#  profile.toml is gitignored, so your resume never ends up in a commit.
+#  If profile.toml is missing, the app falls back to this example file and
+#  everything still runs — you will just get results tuned for a fictional
+#  person, which is not very useful.
+#
+#  Two things read this file:
+#    - the local LLM prompt that scores how well a job fits you
+#    - the scout's location filter, which decides what counts as "too far"
+# ============================================================================
+
+
+[candidate]
+# Used in the LLM prompt so the model knows who it is scoring jobs for.
+name = "Your Name"
+degree = "BS Computer Science"
+school = "Your University"
+graduated = "May 2025"
+
+# Roughly how many years of professional experience you have. Drives the
+# "is this job realistic for me" judgement. Use 0 if you are a new grad.
+years_experience = 0.5
+
+# Jobs advertising more than this many years required get rejected outright.
+# Set it about 1-2 years above years_experience.
+max_years_required = 2.0
+
+# Minimum salary worth your time. Postings that list a max below this are
+# dropped. Postings with no salary listed are always kept.
+comp_floor = 70000
+
+# Optional. Leave blank to omit from the prompt.
+portfolio = "yourname.github.io"
+
+# Optional free-text advantages worth mentioning to the model. Things like
+# security clearance eligibility, a language, or a visa status.
+extras = "US work authorization, no sponsorship required."
+
+
+[locations]
+# Cities you would happily move to or already live in. Jobs here rank highest.
+primary = [
+    "san francisco", "bay area", "palo alto", "mountain view", "menlo park",
+    "sunnyvale", "san jose", "oakland", "new york", "nyc", "brooklyn",
+]
+
+# Cities you would consider. These rank below primary but still pass.
+secondary = ["seattle", "bellevue", "austin", "dallas", "denver", "boston"]
+
+# Countries you can actually work in. Anything outside this list is rejected,
+# including remote jobs. This is what stops "Remote - Canada" and
+# "Remote - EMEA" from filling up your board.
+countries = ["united states"]
+
+# Set true to reject postings with no location listed at all.
+require_location = false
+
+
+[roles]
+# Job titles worth scoring. Matched as case-insensitive substrings, so
+# "software engineer" also catches "Senior Software Engineer" — seniority is
+# filtered separately by roles.avoid below.
+target = [
+    "software engineer", "software developer", "developer", "programmer",
+    "full stack", "backend", "frontend", "python", "java",
+    "junior software", "new grad software", "entry level software",
+    "qa engineer", "sdet", "test automation",
+    "devops", "platform engineer", "cloud engineer",
+    "support engineer", "solutions engineer",
+]
+
+# Titles to reject before the LLM ever sees them. Cheap and fast.
+# Keep the seniority words unless you actually want senior roles.
+avoid = [
+    "senior", "sr.", "staff", "principal", "lead ", "manager", "director",
+    "head of", "vp", "architect", "distinguished", "fellow",
+    "intern", "internship", "phd", "part time", "part-time",
+    "electrical engineer", "mechanical engineer", "aerospace engineer",
+    "recruiter", "account executive", "sales", "marketing",
+    "product manager", "designer",
+]
+
+
+[background]
+# Everything below goes straight into the LLM prompt. Write it the way you
+# would explain yourself to a career coach: honest, specific, with numbers.
+# Vague input produces vague fit scores.
+
+summary = """
+One or two sentences on what you are looking for and why. For example:
+Recent CS graduate looking for a first software engineering job. Open to
+backend, QA, tooling, or support engineering — the priority is getting hired
+and growing, not landing a brand-name employer.
+"""
+
+experience = """
+- Job Title at Company (Month Year - Month Year). What you actually built,
+  what technologies you used, and the measurable result. Numbers matter here:
+  "cut deploy time 40%" beats "improved deployments".
+"""
+
+projects = """
+- Project name: what it does, the stack, and anything notable about it.
+- Another project: same idea. Two or three is plenty.
+"""
+
+skills = """
+Languages: Python, Java, JavaScript, SQL
+Frameworks: Flask, React, Node/Express
+Tools: Git, Docker, Linux, AWS
+"""

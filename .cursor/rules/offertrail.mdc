@@ -1,0 +1,63 @@
+---
+description: OfferTrail architecture and coding conventions
+alwaysApply: true
+---
+
+# OfferTrail conventions
+
+## Layering (strict)
+
+- Routes (`app/routers/`) only parse input, call one service function, and
+  serialize the result. No business logic, no direct SQLAlchemy queries.
+- Business rules live in `app/services/`. Services own transactions
+  (commit/refresh) and raise domain errors (`NotFoundError`,
+  `InvalidTransitionError`, `OllamaUnavailableError`) — never HTTPException.
+- `app/domain/` stays pure Python: no FastAPI, SQLAlchemy, or httpx imports.
+
+## Stage state machine
+
+- Application stages change ONLY via `services.applications.transition_application`,
+  which validates against `domain.stages.ALLOWED_TRANSITIONS` and records a
+  `StageEvent`. Never assign `application.stage` directly elsewhere.
+- New transitions require: updating `ALLOWED_TRANSITIONS`, a unit test in
+  `tests/test_stages.py`, and a note in `docs/ARCHITECTURE.md`.
+
+## Personal data
+
+- Nothing about a specific person belongs in source. Names, schools,
+  employers, salary floors, and preferred cities all live in `profile.toml`,
+  which is gitignored, and are read through `app/services/profile.py`.
+- `profile.example.toml` is the committed template. Any new profile field has
+  to be added there too, with a comment explaining it.
+
+## The scout boundary
+
+- `jobscout/` reaches the app over HTTP and never imports the database,
+  models, or services. The one allowed import is `app.services.profile`,
+  which is shared config.
+- Adding a job board means a new fetcher in `boards.py` returning the same
+  normalized dict, including `posted_at`.
+
+## Error mapping
+
+- `NotFoundError` → 404, `InvalidTransitionError` → 409,
+  `OllamaUnavailableError` → 503. Map in routes, not services.
+
+## Persistence
+
+- Keep queries portable between SQLite and Postgres (no SQLite-only SQL).
+- Schema changes go through Alembic (`alembic revision --autogenerate`);
+  never edit an applied migration.
+
+## UI
+
+- Server-rendered Jinja2 + HTMX. Interactive updates return partials from
+  `app/templates/partials/`; full pages redirect after POST (303).
+- Any text that originates from an LLM must be HTML-escaped before rendering
+  (see `md_lite` in `app/routers/web.py`).
+
+## Tests
+
+- Domain logic gets pure unit tests (no db). API behavior gets TestClient
+  tests against in-memory SQLite (see `tests/conftest.py`). Run with
+  `.venv/bin/python -m pytest`.

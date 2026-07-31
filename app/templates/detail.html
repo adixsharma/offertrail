@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ app_row.company.name }} — {{ app_row.role_title }} · OfferTrail{% endblock %}
+{% block content %}
+{% set card = app_row.notes | scout_card %}
+{% set where = app_row.location or app_row.company.location %}
+{% set is_scout = app_row.origin == 'scout' or card.header.startswith('★') %}
+{% set has_scores = card.skills or card.role or card.get_it or card.company or card.product %}
+{% set pay %}{{ "${:,.0f}".format(app_row.salary_min) if app_row.salary_min }}{{ " – " if app_row.salary_min and app_row.salary_max }}{{ "${:,.0f}".format(app_row.salary_max) if app_row.salary_max }}{% endset %}
+
+<div class="detail-page">
+
+  <div class="d-top">
+    <nav class="d-crumb" aria-label="Breadcrumb">
+      <a href="/">Suggested</a><span class="d-sep">/</span><a href="/pipeline">Pipeline</a><span class="d-sep">/</span><em>{{ app_row.company.name }}</em>
+    </nav>
+    <div class="d-actions">
+      {% if app_row.job_url %}
+      <a class="btn primary" href="{{ app_row.job_url }}" target="_blank" rel="noopener">View posting ↗</a>
+      {% endif %}
+      {% if app_row.stage.value == 'wishlist' %}
+      <form method="post" action="/applications/{{ app_row.id }}/apply">
+        <button class="btn" type="submit">Mark applied</button>
+      </form>
+      {% endif %}
+      <a class="btn ghost" href="/applications/{{ app_row.id }}/edit">Edit</a>
+      <form method="post" action="/applications/{{ app_row.id }}/delete"
+            onsubmit="return confirm('Delete this application and its history?')">
+        <button class="btn ghost danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <section class="d-slab">
+
+    <div class="d-band d-id">
+      <div>
+        <p class="d-eyebrow">
+          <span class="d-company">{{ app_row.company.name }}</span>
+          {%- if where %}<span class="d-sep">·</span>{{ where }}{% endif %}
+          {%- if app_row.source_tag %}<span class="d-sep">·</span><span class="d-src">{{ app_row.source_tag }}</span>{% endif %}
+        </p>
+
+        <h1 class="d-title">{{ app_row.role_title }}</h1>
+
+        <p class="d-tags">
+          <span class="stage-badge" data-stage="{{ app_row.stage.value }}">{{ app_row.stage.value }}</span>
+          {% if app_row.fit_tier %}<span class="tier-pill" data-tier="{{ app_row.fit_tier }}">{{ app_row.fit_tier }} fit</span>{% endif %}
+          {% if card.likely %}<span class="likely-pill" data-likely="{{ card.likely|lower }}">{{ card.likely }} odds</span>{% endif %}
+          {% if card.early_career %}<span class="origin-tag">early-career</span>{% endif %}
+          {% if pay.strip() %}<span class="d-pay">{{ pay }}</span>{% endif %}
+        </p>
+      </div>
+
+      {% if app_row.fit_score is not none %}
+      <div class="d-score" title="Overall jobscout rank, likelihood weighted">
+        <p class="d-score-val"><b>{{ "%.1f"|format(app_row.fit_score) }}</b><span>/10</span></p>
+        <span class="d-bar wide"><i style="width: {{ ((app_row.fit_score|float) * 10)|round|int }}%"></i></span>
+        <span class="d-score-cap">jobscout rank</span>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if card.why or has_scores %}
+    <div class="d-band">
+      {% if card.why %}
+      <p class="d-verdict"><span class="d-label">Why it surfaced</span>{{ card.why }}</p>
+      {% endif %}
+      {% if has_scores %}
+      {% set metrics = [
+        ("Skills", card.skills), ("Role", card.role), ("Get it", card.get_it),
+        ("Company", card.company), ("Product", card.product)
+      ] %}
+      <ul class="d-scores">
+        {% for name, val in metrics %}{% if val %}
+        <li>
+          <span class="d-score-name">{{ name }}</span>
+          <span class="d-bar"><i style="width: {{ (((val|float) / 5 * 100) if (val|float) < 5 else 100)|round|int }}%"></i></span>
+          <span class="d-score-n">{{ "%.1f"|format(val|float) }}</span>
+        </li>
+        {% endif %}{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="d-band" id="stage-panel">
+      {% include "partials/_stage_panel.html" %}
+    </div>
+
+    <div class="d-band d-split">
+      <div id="followups">
+        {% include "partials/_followups.html" %}
+      </div>
+
+      <div>
+        <div class="d-head-row"><h2 class="d-label">Details</h2></div>
+        <dl class="d-facts">
+          <dt>Found by</dt><dd class="mono">{{ app_row.source_tag or app_row.origin }}</dd>
+          <dt>Added</dt><dd class="mono">{{ app_row.created_at.strftime("%b %-d, %Y") }}</dd>
+          <dt>Updated</dt><dd class="mono">{{ app_row.updated_at.strftime("%b %-d, %Y") }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    {% if app_row.notes %}
+    <div class="d-band d-band-quiet">
+      <details class="d-disclose quiet">
+        <summary>{% if is_scout %}Raw scout note{% else %}Notes{% endif %}</summary>
+        {% if is_scout %}
+        <pre class="d-raw">{{ app_row.notes }}</pre>
+        {% else %}
+        <div class="d-notes">
+          {% for line in app_row.notes.splitlines() %}{% if line.strip() %}<p>{{ line.strip() }}</p>{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+      </details>
+    </div>
+    {% endif %}
+
+  </section>
+
+  <section class="d-slab d-slab-fit" id="fit-panel">
+    {% include "partials/_fit_panel.html" %}
+  </section>
+
+</div>
+
+{% endblock %}

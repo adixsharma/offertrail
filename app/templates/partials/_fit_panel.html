@@ -1,0 +1,30 @@
+<div class="d-head-row">
+  <h2 class="d-label">Fit analysis</h2>
+  <span class="d-tag">local ollama</span>
+</div>
+
+{% if error %}<p class="flash err">{{ error }}</p>{% endif %}
+
+{% if app_row.fit_reports %}
+{% set report = app_row.fit_reports[0] %}
+<p class="d-report-meta">{{ report.model_name }} · {{ report.created_at.strftime("%b %-d, %H:%M") }}</p>
+<article class="d-report">{{ report.analysis | md_lite }}</article>
+{% else %}
+<p class="d-fit-intro">
+  Not run yet. Paste the description and a model on your own machine scores it against your profile,
+  then rewrites a few resume bullets. Turn Ollama <strong>On</strong> in the top bar first.
+</p>
+{% endif %}
+
+<details class="d-disclose">
+  <summary>{% if app_row.fit_reports %}Re-analyze with a new description{% else %}Paste job description{% endif %}</summary>
+  <form class="d-fit-form" hx-post="/applications/{{ app_row.id }}/analyze"
+        hx-target="#fit-panel" hx-swap="innerHTML" hx-indicator="#fit-spinner">
+    <textarea name="job_description" rows="7" required minlength="20"
+              placeholder="Paste the full job description from the posting…"></textarea>
+    <div class="d-fit-actions">
+      <button class="btn primary" type="submit">Analyze fit</button>
+      <span id="fit-spinner" class="htmx-indicator">Thinking… local model, can take a minute</span>
+    </div>
+  </form>
+</details>

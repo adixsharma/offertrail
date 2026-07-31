@@ -1,0 +1,25 @@
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.ruff_cache
+.DS_Store
+.cursor
+
+# Secrets and local data — never bake into an image.
+profile.toml
+.env
+*.db
+*.sqlite3
+backups/
+.last_scout
+logs/
+*.log
+
+# Local junk
+_backup*/
+_to_delete/
+docs/screenshots

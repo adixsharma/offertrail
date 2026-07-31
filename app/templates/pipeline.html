@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Pipeline · OfferTrail{% endblock %}
+{% block content %}
+
+<section class="stats">
+  <div class="stat">
+    <div class="val">{{ stats.total_applications }}</div>
+    <div class="lbl">Applications</div>
+  </div>
+  <div class="stat">
+    <div class="val">{{ stats.by_stage | selectattr("stage.value", "in", ["oa", "phone", "onsite"]) | sum(attribute="count") }}</div>
+    <div class="lbl">In interviews</div>
+  </div>
+  <div class="stat {% if stats.stale_count %}warn{% endif %}">
+    <div class="val">{{ stats.stale_count }}</div>
+    <div class="lbl">Gone stale</div>
+  </div>
+  <div class="stat {% if stats.overdue_followups %}warn{% endif %}">
+    <div class="val">{{ stats.overdue_followups }}</div>
+    <div class="lbl">Overdue follow-ups</div>
+  </div>
+</section>
+
+{% if overdue %}
+<section class="overdue-strip">
+  <h2>Follow up now</h2>
+  <ul>
+    {% for f in overdue %}
+    <li>
+      <span class="due">{{ f.due_date.strftime("%b %-d") }}</span>
+      <a href="/applications/{{ f.application_id }}">{{ f.application.company.name }} — {{ f.application.role_title }}</a>
+      <span class="note">{{ f.note }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section>
+  <div class="listhead">
+    <h1>Pipeline</h1>
+    <div class="filters">
+      <a href="/pipeline" class="chip {% if not active_stage %}on{% endif %}">All</a>
+      {% for s in Stage %}
+      <a href="/pipeline?stage={{ s.value }}" class="chip {% if active_stage == s %}on{% endif %}">{{ s.value }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if applications %}
+  <table class="apps">
+    <thead>
+      <tr><th>Company</th><th>Role</th><th>Stage</th><th>Score</th><th>Updated</th></tr>
+    </thead>
+    <tbody>
+      {% for a in applications %}
+      <tr>
+        <td>
+          <a class="rowlink" href="/applications/{{ a.id }}">{{ a.company.name }}</a>
+          {% if a.origin == 'scout' %}<span class="origin-tag">scout</span>{% endif %}
+        </td>
+        <td>{{ a.role_title }}</td>
+        <td><span class="stage-badge" data-stage="{{ a.stage.value }}">{{ a.stage.value }}</span></td>
+        <td class="mono">{% if a.fit_score is not none %}{{ "%.1f"|format(a.fit_score) }}{% else %}—{% endif %}</td>
+        <td class="mono">{{ a.updated_at.strftime("%b %-d") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <p>No applications{% if active_stage %} in “{{ active_stage.value }}”{% endif %} yet.</p>
+    <a class="btn primary" href="/">Browse suggested jobs</a>
+    <a class="btn" href="/applications/new">Log one manually</a>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}

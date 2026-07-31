@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if app_row else "New" }} application · OfferTrail{% endblock %}
+{% block content %}
+
+<h1>{{ "Edit application" if app_row else "Log an application" }}</h1>
+
+<form class="appform" method="post"
+      action="{{ '/applications/%d/edit' % app_row.id if app_row else '/applications' }}">
+  {% if not app_row %}
+  <label>Company
+    <input name="company_name" required list="companies" placeholder="Stripe" autofocus>
+    <datalist id="companies">
+      {% for c in companies %}<option value="{{ c.name }}">{% endfor %}
+    </datalist>
+  </label>
+  {% endif %}
+
+  <label>Role title
+    <input name="role_title" required placeholder="Backend Engineer, New Grad"
+           value="{{ app_row.role_title if app_row else '' }}">
+  </label>
+
+  <label>Job posting URL
+    <input name="job_url" type="url" placeholder="https://…"
+           value="{{ app_row.job_url or '' if app_row else '' }}">
+  </label>
+
+  <div class="row2">
+    <label>Salary min ($)
+      <input name="salary_min" type="number" min="0" step="1000"
+             value="{{ app_row.salary_min or '' if app_row else '' }}">
+    </label>
+    <label>Salary max ($)
+      <input name="salary_max" type="number" min="0" step="1000"
+             value="{{ app_row.salary_max or '' if app_row else '' }}">
+    </label>
+  </div>
+
+  <label>Notes
+    <textarea name="notes" rows="4" placeholder="Referral, recruiter name, deadlines…">{{ app_row.notes or '' if app_row else '' }}</textarea>
+  </label>
+
+  <div class="actions">
+    <button class="btn primary" type="submit">{{ "Save changes" if app_row else "Add to pipeline" }}</button>
+    <a class="btn" href="{{ '/applications/%d' % app_row.id if app_row else '/' }}">Cancel</a>
+  </div>
+</form>
+
+{% endblock %}

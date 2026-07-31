@@ -1,0 +1,43 @@
+{% set open_items = app_row.followups | rejectattr("done") | sort(attribute="due_date") | list %}
+{% set done_items = app_row.followups | selectattr("done") | sort(attribute="due_date") | list %}
+
+<div class="d-head-row">
+  <h2 class="d-label">Follow-ups</h2>
+  {% if open_items %}<span class="d-count">{{ open_items | length }} open</span>{% endif %}
+</div>
+
+{% if open_items %}
+<ul class="d-fu-list">
+  {% for f in open_items %}
+  <li {% if f.due_date <= today() %}data-due="now"{% endif %}>
+    <form hx-post="/followups/{{ f.id }}/complete" hx-target="#followups" hx-swap="innerHTML">
+      <button class="d-tick" type="submit" title="Mark done" aria-label="Mark done">✓</button>
+    </form>
+    <span class="d-fu-body">
+      <span class="d-fu-note">{{ f.note }}</span>
+      <span class="d-fu-due">{{ f.due_date.strftime("%b %-d") }}{% if f.due_date <= today() %} · due{% endif %}</span>
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="d-quiet">Nothing scheduled.</p>
+{% endif %}
+
+<form class="d-fu-form" hx-post="/applications/{{ app_row.id }}/followups"
+      hx-target="#followups" hx-swap="innerHTML">
+  <input type="text" name="note" required maxlength="500" placeholder="Email the recruiter…">
+  <input type="date" name="due_date" required value="{{ today().isoformat() }}">
+  <button class="btn sm" type="submit">Add</button>
+</form>
+
+{% if done_items %}
+<details class="d-disclose quiet">
+  <summary>Done ({{ done_items | length }})</summary>
+  <ol class="d-log">
+    {% for f in done_items %}
+    <li><span class="d-when">{{ f.due_date.strftime("%b %-d") }}</span><span>{{ f.note }}</span></li>
+    {% endfor %}
+  </ol>
+</details>
+{% endif %}

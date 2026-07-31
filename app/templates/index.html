@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Suggested jobs · OfferTrail{% endblock %}
+{% block content %}
+
+<section class="stats">
+  <div class="stat">
+    <div class="val">{{ suggested_count }}</div>
+    <div class="lbl">To review</div>
+  </div>
+  <div class="stat">
+    <div class="val">{{ stats.total_applications }}</div>
+    <div class="lbl">In pipeline</div>
+  </div>
+  <div class="stat">
+    <div class="val">
+      {% set applied = namespace(n=0) %}
+      {% for row in stats.by_stage if row.stage.value == 'applied' %}
+        {% set applied.n = row.count %}
+      {% endfor %}
+      {{ applied.n }}
+    </div>
+    <div class="lbl">Applied</div>
+  </div>
+  <div class="stat {% if stats.overdue_followups %}warn{% endif %}">
+    <div class="val">{{ stats.overdue_followups }}</div>
+    <div class="lbl">Overdue follow-ups</div>
+  </div>
+</section>
+
+<section>
+  <div class="listhead">
+    <div>
+      <h1>Suggested jobs</h1>
+      <p class="hint">Ranked for a new grad who needs doors that actually open — not just prestige. Morning scout fills this; Apply moves a role into your pipeline.</p>
+    </div>
+  </div>
+
+  {% if suggestions %}
+  <div class="job-board">
+    {% for a in suggestions %}
+    {% set card = a.notes | scout_card %}
+    <article class="job-card">
+      <div class="job-card-top">
+        <div class="job-score" title="Practical fit score (likelihood-weighted)">
+          {% if a.fit_score is not none %}{{ "%.1f"|format(a.fit_score) }}{% else %}—{% endif %}
+          <span>/10</span>
+        </div>
+        <div class="job-main">
+          <h2 class="job-role">
+            <a href="/applications/{{ a.id }}">{{ a.role_title }}</a>
+          </h2>
+          <p class="job-meta">
+            <strong>{{ a.company.name }}</strong>
+            {% set where = a.location or a.company.location %}
+            {% if where %} · {{ where }}{% endif %}
+            {% if a.fit_tier %} · <span class="tier-pill" data-tier="{{ a.fit_tier }}">{{ a.fit_tier }}</span>{% endif %}
+            {% if card.likely %} · <span class="likely-pill" data-likely="{{ card.likely|lower }}">{{ card.likely }}</span>{% endif %}
+            {% if card.early_career %} · <span class="origin-tag">early-career</span>{% endif %}
+            {% if a.source_tag %} · <span class="mono">{{ a.source_tag }}</span>{% endif %}
+          </p>
+        </div>
+      </div>
+
+      {% if card.why %}
+      <p class="job-why"><span class="why-label">Why</span> {{ card.why }}</p>
+      {% endif %}
+
+      {% if card.skills or card.role or card.get_it %}
+      <ul class="job-metrics">
+        {% if card.skills %}<li><span>Skills</span> {{ card.skills }}/5</li>{% endif %}
+        {% if card.role %}<li><span>Role</span> {{ card.role }}/5</li>{% endif %}
+        {% if card.get_it %}<li><span>Get-it</span> {{ card.get_it }}/5</li>{% endif %}
+        {% if card.company %}<li><span>Company</span> {{ card.company }}/5</li>{% endif %}
+        {% if card.product %}<li><span>Product</span> {{ card.product }}/5</li>{% endif %}
+      </ul>
+      {% endif %}
+
+      <div class="job-actions">
+        {% if a.job_url %}
+        <a class="btn primary" href="{{ a.job_url }}" target="_blank" rel="noopener">View posting ↗</a>
+        {% else %}
+        <span class="hint">No posting URL</span>
+        {% endif %}
+        <form method="post" action="/applications/{{ a.id }}/apply">
+          <button class="btn" type="submit">Mark applied</button>
+        </form>
+        <form method="post" action="/applications/{{ a.id }}/dismiss"
+              onsubmit="return confirm('Pass on this suggestion?')">
+          <button class="btn danger" type="submit">Pass</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <p>No suggested jobs yet.</p>
+    <p class="hint">Wait for the morning scout, or fill the board now with:<br>
+      <code>python offertrail.py scout</code></p>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}

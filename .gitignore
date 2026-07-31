@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Your resume and preferences. Never commit this.
+profile.toml
+
+# Local data: the job database, the fit-score cache, and its snapshots.
+*.db
+*.sqlite3
+backups/
+.last_scout
+
+.env
+*.log
+logs/
+
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Local experiment leftovers — never ship these.
+_backup*/
+_to_delete/

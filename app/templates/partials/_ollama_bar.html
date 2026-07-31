@@ -1,0 +1,19 @@
+{# Compact Ollama on/off control — lives in the top bar on every page. #}
+<div class="ollama-ctl" hx-target="#ollama-bar" hx-swap="innerHTML">
+  {% if ollama.running %}
+  <span class="ollama-dot on" title="Ollama server is up"></span>
+  <span class="ollama-label">Ollama {% if ollama.model_loaded %}loaded{% else %}idle{% endif %}</span>
+  <button class="btn ollama-btn danger"
+          hx-post="/ollama/stop"
+          hx-indicator="#ollama-spin"
+          title="Unload model and quit Ollama (frees CPU/GPU)">Off</button>
+  {% else %}
+  <span class="ollama-dot off" title="Ollama is off"></span>
+  <span class="ollama-label">Ollama off</span>
+  <button class="btn ollama-btn"
+          hx-post="/ollama/start"
+          hx-indicator="#ollama-spin"
+          title="Start Ollama for fit analysis">On</button>
+  {% endif %}
+  <span id="ollama-spin" class="htmx-indicator">…</span>
+</div>

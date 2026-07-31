@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}OfferTrail{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/">Offer<span>Trail</span></a>
+    <nav>
+      <a href="/" {% if active_nav == 'suggested' %}class="on"{% endif %}>Suggested</a>
+      <a href="/pipeline" {% if active_nav == 'pipeline' %}class="on"{% endif %}>Pipeline</a>
+      <a href="/applications/new" {% if active_nav == 'new' %}class="on"{% endif %}>+ Log</a>
+      <a href="/docs" target="_blank" rel="noopener">API</a>
+    </nav>
+    <div id="ollama-bar">
+      {% if ollama is defined %}
+        {% include "partials/_ollama_bar.html" %}
+      {% else %}
+        <div class="ollama-ctl"
+             hx-get="/ollama/bar" hx-trigger="load" hx-swap="outerHTML">
+          <span class="ollama-label">Ollama…</span>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">Local-first job board + tracker · FastAPI + SQLite + HTMX · Ollama on demand</footer>
+</body>
+</html>

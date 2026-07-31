@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.32
+sqlalchemy>=2.0
+alembic>=1.14
+pydantic>=2.9
+pydantic-settings>=2.6
+jinja2>=3.1
+python-multipart>=0.0.17
+httpx>=0.28
+apscheduler>=3.10
+pytest>=8.3
